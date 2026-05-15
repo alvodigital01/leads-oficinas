@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leads Oficinas de Moto — Parceria Restauração de Bancos</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#0f0a00;color:#e7eaf2;line-height:1.5;min-height:100vh}
+  .header{background:linear-gradient(135deg,#1a1000,#1f1500);border-bottom:1px solid #3a2800;padding:24px 20px;position:sticky;top:0;z-index:50;backdrop-filter:blur(8px)}
+  .hi{max-width:1280px;margin:0 auto}
+  h1{font-size:22px;font-weight:700;margin-bottom:4px}
+  h1 .accent{color:#ffa94d}
+  .sub{color:#8a93a8;font-size:13px;margin-bottom:16px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .stat{background:#1a1000;padding:10px 14px;border-radius:8px;border:1px solid #3a2800;display:flex;flex-direction:column;min-width:100px}
+  .stat-label{font-size:11px;color:#8a93a8;text-transform:uppercase;letter-spacing:.5px}
+  .stat-value{font-size:18px;font-weight:700;margin-top:2px}
+  .orange{color:#ffa94d}.green{color:#25d366}.blue{color:#74c0fc}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .fb{background:#1a1000;color:#e7eaf2;border:1px solid #3a2800;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;transition:all .15s}
+  .fb:hover{background:#2a1a00}
+  .fb.active{background:#e67700;border-color:#e67700}
+  .search{background:#1a1000;border:1px solid #3a2800;color:#e7eaf2;padding:7px 12px;border-radius:6px;font-size:13px;flex:1;min-width:180px}
+  .eb{background:#2a1a00;color:#ffa94d;border:1px solid #ffa94d;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+  .eb:hover{background:#ffa94d;color:#0f0a00}
+  .container{max-width:1280px;margin:24px auto;padding:0 20px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(370px,1fr))}
+  .card{background:#1a1000;border:1px solid #3a2800;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;transition:all .2s;position:relative}
+  .card:hover{border-color:#e67700;transform:translateY(-2px)}
+  .card.contacted{opacity:.5}
+  .card.contacted::after{content:"Contatado";position:absolute;top:12px;right:12px;background:#25d366;color:#0a1a0f;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px}
+  .ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .cn{font-size:14px;font-weight:600;line-height:1.3}
+  .cat-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:4px;background:#2a1a00;color:#ffa94d;align-self:flex-start}
+  .meta{display:flex;gap:10px;font-size:12px;color:#8a93a8;flex-wrap:wrap}
+  .star{color:#ffd43b}
+  .oport{background:#1f1200;border-left:3px solid #ffa94d;padding:10px 12px;border-radius:4px;font-size:12px;color:#e8d5b0;line-height:1.45}
+  .oport strong{color:#ffa94d;display:block;margin-bottom:3px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .actions{display:flex;gap:8px;margin-top:4px}
+  .btn{flex:1;padding:10px;border-radius:6px;border:none;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+  .bwa{background:#25d366;color:#0a1a0f;text-decoration:none}
+  .bwa:hover{background:#20bd58}
+  .bcp{background:#2a1a00;color:#e7eaf2}
+  .bcp:hover{background:#3a2800}
+  .bdn{background:transparent;color:#8a93a8;border:1px solid #3a2800;padding:8px 12px}
+  .bdn:hover{color:#25d366;border-color:#25d366}
+  .bdn.active{background:#1f3a2e;color:#25d366;border-color:#25d366}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#ffa94d;color:#0f0a00;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;z-index:100;pointer-events:none}
+  .toast.show{opacity:1}
+  .empty{text-align:center;padding:60px 20px;color:#6b7693;grid-column:1/-1}
+  .footer{text-align:center;padding:30px 20px;color:#6b7693;font-size:12px}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="hi">
+    <h1>Oficinas de Moto Londrina <span class="accent">— Parceria Restauração de Bancos</span></h1>
+    <p class="sub">34 oficinas de moto em Londrina, somente celular DDD 43, contato direto com o responsável</p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Total</span><span class="stat-value orange" id="s-total">34</span></div>
+      <div class="stat"><span class="stat-label">Contatados</span><span class="stat-value green" id="s-done">0</span></div>
+      <div class="stat"><span class="stat-label">Pendentes</span><span class="stat-value blue" id="s-pend">34</span></div>
+    </div>
+    <div class="controls">
+      <button class="fb active" data-f="all">Todos</button>
+      <button class="fb" data-f="pending">Não contatados</button>
+      <input class="search" id="search" placeholder="Buscar nome ou bairro...">
+      <button class="eb" id="exportBtn">Baixar CSV</button>
+    </div>
+  </div>
+</header>
+<div class="container">
+  <div class="grid" id="grid"></div>
+  <div class="footer">Coletado via Apify Google Maps Scraper, Maio/2026 — Oficinas de moto Londrina, somente celular DDD 43</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const LEADS = [
+  {n:"Paulinho Superbikes",rv:182,r:4.9,b:"Califórnia",cat:"Oficina mecânica de motos",w:"5543996767021",wf:"+55 43 996767-021",url:"http://www.paulinhosuperbikes.com.br/"},
+  {n:"Tiago Motos",rv:104,r:4.8,b:"Antares",cat:"Oficina mecânica de motos",w:"5543984273532",wf:"+55 43 984273-532",url:"https://www.instagram.com/tiagomotosoficina"},
+  {n:"Jí-Paraná Motos - Motopeças e Oficina",rv:81,r:4.6,b:"Vivi Xavier",cat:"Oficina mecânica de motos",w:"5543991610952",wf:"+55 43 991610-952",url:""},
+  {n:"Paulo Motos",rv:71,r:4.8,b:"Centro",cat:"Oficina mecânica de motos",w:"5543991128175",wf:"+55 43 991128-175",url:""},
+  {n:"G Motos Oficina Multimarcas",rv:67,r:4.8,b:"Vila Casoni",cat:"Oficina mecânica de motos",w:"5543996541619",wf:"+55 43 996541-619",url:""},
+  {n:"Londrimoto",rv:50,r:4.9,b:"Lago Igapó",cat:"Loja de motocicletas",w:"5543999274186",wf:"+55 43 999274-186",url:""},
+  {n:"Folly Pintura de Motos e Personalizações",rv:47,r:4.7,b:"Industrial",cat:"Pintura automotiva",w:"5543984010542",wf:"+55 43 984010-542",url:"http://www.facebook.com/alissonfolly"},
+  {n:"Scooter Fix - Oficina de Scooter Elétrica",rv:47,r:5,b:"Califórnia",cat:"Oficina de conserto de scooters",w:"5543988051501",wf:"+55 43 988051-501",url:"https://scooterfix.com.br/"},
+  {n:"Motorzinho Competições",rv:45,r:4.8,b:"Leonor",cat:"Mecânico",w:"5543984173752",wf:"+55 43 984173-752",url:""},
+  {n:"Mak Flay Motos",rv:44,r:4.8,b:"Cafezal",cat:"Oficina mecânica de motos",w:"5543999213661",wf:"+55 43 999213-661",url:""},
+  {n:"Top Motos",rv:43,r:4.8,b:"Centro",cat:"Oficina mecânica",w:"5543984260888",wf:"+55 43 984260-888",url:""},
+  {n:"Chulin Motos Competição",rv:41,r:4.9,b:"Piza",cat:"Oficina mecânica de motos",w:"5543999521731",wf:"+55 43 999521-731",url:""},
+  {n:"DN Detail Estética para Motos",rv:39,r:5,b:"Bandeirantes",cat:"Lavagem de motos",w:"5543996258159",wf:"+55 43 996258-159",url:""},
+  {n:"Xandy Motos",rv:37,r:4.8,b:"Lago Igapó",cat:"Oficina mecânica de motos",w:"5543984386183",wf:"+55 43 984386-183",url:""},
+  {n:"eTunico Motopintura",rv:35,r:5,b:"Leonor",cat:"Pintura automotiva",w:"5543999003267",wf:"+55 43 999003-267",url:"https://www.instagram.com/etunico.yt"},
+  {n:"MH MOTOS Oficina Multimarcas",rv:32,r:5,b:"Sabará III",cat:"Oficina mecânica de motos",w:"5543996552982",wf:"+55 43 996552-982",url:""},
+  {n:"Oficina Moto Peças Império",rv:32,r:4.9,b:"Jardim Portal dos Pioneiros",cat:"Oficina mecânica de motos",w:"5543984753122",wf:"+55 43 984753-122",url:""},
+  {n:"Bélgica Motos",rv:29,r:5,b:"JD. IGAPÓ",cat:"Oficina mecânica de motos",w:"5543996076450",wf:"+55 43 996076-450",url:"https://www.belgicaoficina.com.br/"},
+  {n:"Garage 486 - Oficina de Motos",rv:27,r:5,b:"Vila Recreio",cat:"Oficina mecânica de motos",w:"5543996118264",wf:"+55 43 996118-264",url:""},
+  {n:"Leo Luchina - HD Service",rv:26,r:5,b:"Jardim Burle Marx",cat:"Oficina mecânica de motos",w:"5543996009898",wf:"+55 43 996009-898",url:""},
+  {n:"Carcaça Motos",rv:25,r:5,b:"Bandeirantes",cat:"Oficina mecânica de motos",w:"5543991309653",wf:"+55 43 991309-653",url:""},
+  {n:"Gean Motos",rv:25,r:4.9,b:"Jácomo Violin",cat:"Oficina mecânica de motos",w:"5543984314411",wf:"+55 43 984314-411",url:""},
+  {n:"GRS Motos",rv:24,r:5,b:"Leonor",cat:"Oficina mecânica de motos",w:"5543984041666",wf:"+55 43 984041-666",url:""},
+  {n:"Luizinho Motos",rv:20,r:5,b:"Portal de Versalhes I",cat:"Oficina mecânica",w:"5543998432610",wf:"+55 43 998432-610",url:"https://www.instagram.com/motos.luizinho"},
+  {n:"LGM MOTOS",rv:19,r:4.7,b:"Olímpico",cat:"Oficina mecânica de motos",w:"5543998195736",wf:"+55 43 998195-736",url:""},
+  {n:"Lubrineris Troca de Oleo e Borracharia",rv:19,r:4.9,b:"Industrial",cat:"Oficina mecânica",w:"5543999276964",wf:"+55 43 999276-964",url:""},
+  {n:"Fininho Pintura de Moto Londrina",rv:15,r:5,b:"Vila Goes",cat:"Pintura automotiva",w:"5543999675489",wf:"+55 43 999675-489",url:"https://instagram.com/fininhomotos"},
+  {n:"Viny Motos Londrina",rv:9,r:5,b:"Bandeirantes",cat:"Mecânico",w:"5543999380524",wf:"+55 43 999380-524",url:"https://www.instagram.com/vinymotoslondrina"},
+  {n:"Ito Moto Peças",rv:8,r:5,b:"Vila Casoni",cat:"Loja de peças para motocicletas",w:"5543991362225",wf:"+55 43 991362-225",url:""},
+  {n:"Tonny Motorcycles",rv:7,r:5,b:"Centro",cat:"Oficina mecânica de motos",w:"5543999950318",wf:"+55 43 999950-318",url:"https://www.facebook.com/tonnymotorcycles"},
+  {n:"Vtech Suspension",rv:6,r:5,b:"Sabará",cat:"Oficina mecânica de motos",w:"5543999015488",wf:"+55 43 999015-488",url:"https://vtechsuspension.wixsite.com/vtech"},
+  {n:"BIELA MOTO E NÁUTICA",rv:6,r:4.8,b:"Jardim Sabara",cat:"Oficina mecânica",w:"5543996890967",wf:"+55 43 996890-967",url:""},
+  {n:"Rápidos Acertos Especiais",rv:3,r:5,b:"Sabará I",cat:"Oficina mecânica de motos",w:"5543988234175",wf:"+55 43 988234-175",url:""},
+  {n:"MMMotos",rv:0,r:5,b:"Bandeirantes",cat:"Oficina mecânica de motos",w:"5543984773808",wf:"+55 43 984773-808",url:""}
+];
+
+function genMsg(L) {
+  const ola = `Oi, tudo bem?`;
+  const elogio = L.rv >= 30 ? ` Vi a ${L.n} no Google, ${L.rv} avaliações com ${L.r} estrelas, é referência aqui em Londrina.` : L.rv > 0 ? ` Vi a ${L.n} no Google Maps.` : ` Encontrei vocês no Google Maps.`;
+  const proposta = ` Trabalho com restauração e reforma de bancos de moto e carro e gostaria de propor uma parceria com a oficina de vocês. A ideia é simples: quando um cliente chegar aí com banco rasgado, desgastado ou que queira personalizar, vocês indicam nosso serviço e recebem uma comissão por cada serviço fechado. Sem custo nenhum pra vocês, só uma fonte extra de renda e valor agregado pro cliente.`;
+  const cta = ` Faz sentido conversar? Posso te mandar mais detalhes ou marcar um horário rápido pra apresentar o serviço.`;
+  return ola + elogio + proposta + cta;
+}
+
+function catIcon(cat) {
+  const c = (cat||'').toLowerCase();
+  if (c.includes('pintura')) return '🎨 ' + cat;
+  if (c.includes('borracharia')) return '🔧 ' + cat;
+  if (c.includes('funilaria')) return '🔩 ' + cat;
+  if (c.includes('lavagem')) return '🚿 ' + cat;
+  return '🏍️ ' + cat;
+}
+
+const contacted = new Set();
+let af="all", sq="";
+
+function render() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  const q = sq.toLowerCase();
+  const fil = LEADS.filter(L => {
+    if (af==="pending" && contacted.has(L.w)) return false;
+    if (q && !(L.n.toLowerCase().includes(q) || L.b.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (!fil.length){grid.innerHTML='<div class="empty">Nenhum lead encontrado.</div>';updateStats();return;}
+  fil.forEach(L=>{
+    const msg=genMsg(L), isDone=contacted.has(L.w);
+    const c=document.createElement("div");
+    c.className="card"+(isDone?" contacted":"");
+    c.innerHTML=`
+      <div class="ct"><div class="cn">${L.n}</div></div>
+      <span class="cat-badge">${catIcon(L.cat)}</span>
+      <div class="meta">
+        <span><span class="star">★</span> ${L.r} ${L.rv>0?`(${L.rv} aval.)`:`(sem aval.)`}</span>
+        <span>📍 ${L.b}</span>
+      </div>
+      <div class="oport"><strong>Oportunidade de Parceria</strong>Cliente que chega com banco rasgado ou para customizar — você indica o serviço de restauração e recebe comissão. Zero custo, valor extra pro seu cliente.</div>
+      <div class="actions">
+        <a class="btn bwa" href="https://wa.me/${L.w}?text=${encodeURIComponent(msg)}" target="_blank" data-w="${L.w}">💬 ${L.wf}</a>
+        <button class="btn bcp" data-msg="${msg.replace(/"/g,'&quot;')}">📋 Copiar</button>
+      </div>
+      <button class="btn bdn ${isDone?'active':''}" data-w="${L.w}">${isDone?'✓ Contatado':'Marcar como contatado'}</button>`;
+    grid.appendChild(c);
+  });
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById("s-total").textContent=LEADS.length;
+  document.getElementById("s-done").textContent=contacted.size;
+  document.getElementById("s-pend").textContent=LEADS.length-contacted.size;
+}
+
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800);}
+
+document.addEventListener("click",e=>{
+  const wa=e.target.closest(".bwa");
+  if(wa){contacted.add(wa.dataset.w);setTimeout(()=>render(),200);return;}
+  const cp=e.target.closest(".bcp");
+  if(cp){navigator.clipboard.writeText(cp.dataset.msg).then(()=>toast("Mensagem copiada!"));return;}
+  const dn=e.target.closest(".bdn");
+  if(dn){const w=dn.dataset.w;contacted.has(w)?contacted.delete(w):contacted.add(w);render();return;}
+  const fb=e.target.closest(".fb");
+  if(fb){document.querySelectorAll(".fb").forEach(b=>b.classList.remove("active"));fb.classList.add("active");af=fb.dataset.f;render();return;}
+  if(e.target.id==="exportBtn"){
+    const h=["oficina","categoria","bairro","whatsapp","nota","avaliacoes","mensagem"];
+    const r=LEADS.map(L=>[L.n,L.cat,L.b,L.wf,L.r,L.rv,genMsg(L)]);
+    const csv=[h,...r].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+    a.download="leads_oficinas_moto_londrina.csv";a.click();
+    toast("CSV baixado!");
+  }
+});
+
+document.getElementById("search").addEventListener("input",e=>{sq=e.target.value;render();});
+render();
+</script>
+</body>
+</html>
